@@ -24,6 +24,13 @@
   ],
   "author": "Alaa Eddine Roucadi <https://github.com/aroucadi>",
   "license": "MIT",
+  "files": [
+    "bin",
+    "src",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
   "engines": {
     "node": ">=20.0.0"
   }
