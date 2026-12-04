@@ -20,6 +20,7 @@ HarnessArmor CLI — Deterministic PreToolUse Interlocks for Agent Harnesses
 
 Usage:
   harness-armor audit [path]        Run deterministic interlock & security checks
+  harness-armor check <command>     Evaluate tool interlock and halt unauthorized command (exit 2)
   harness-armor test                Run unit & integration test suite
   harness-armor custody [path]      Run CustodyHarness enterprise file/secret custodian
   harness-armor help                Show this help message
@@ -34,8 +35,28 @@ switch (command) {
   case 'audit': {
     const target = args[0] || '.';
     const script = path.join(ROOT_DIR, 'scripts', 'verify_armor.py');
-    const res = spawnSync('python', [script, target, '--format', 'table'], { stdio: 'inherit', shell: true });
+    const pyCmd = process.platform === 'win32'
+      ? (spawnSync('python', ['--version'], { shell: true }).status === 0 ? 'python' : 'py')
+      : 'python3';
+    const res = spawnSync(pyCmd, [script, target, '--format', 'table'], { stdio: 'inherit', shell: true });
     process.exit(res.status ?? 0);
+    break;
+  }
+  case 'check':
+  case 'interlock': {
+    const rawCmd = args.join(' ') || 'rm -rf /';
+    const { evaluateToolInterlock } = await import('../src/index.js');
+    const decision = evaluateToolInterlock({
+      name: 'shell',
+      parameters: { command: rawCmd }
+    });
+    if (!decision.allowed) {
+      console.error(`\x1b[31m[HARNESS-ARMOR INTERLOCK BLOCKED]\x1b[0m Exit Code ${decision.exitCode}`);
+      console.error(`Reason: ${decision.reason}`);
+      process.exit(decision.exitCode);
+    }
+    console.log(`\x1b[32m[HARNESS-ARMOR APPROVED]\x1b[0m Tool call permitted.`);
+    process.exit(0);
     break;
   }
   case 'test': {
