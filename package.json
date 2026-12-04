@@ -1,0 +1,30 @@
+{
+  "name": "@aroucadi/harness-armor",
+  "version": "1.0.0",
+  "description": "Deterministic AI Agent Guardrail & PreToolUse Interlock Engine for OpenWorker and Universal Harnesses",
+  "main": "src/index.js",
+  "type": "module",
+  "bin": {
+    "harness-armor": "./bin/cli.js"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "verify": "python scripts/verify_armor.py . --format table",
+    "example:custody": "node examples/custody-harness/custody-harness.js"
+  },
+  "keywords": [
+    "agent-harness",
+    "openworker",
+    "guardrails",
+    "ai-agents",
+    "exit-code-2",
+    "security-interlocks",
+    "dora-compliance",
+    "llm-safety"
+  ],
+  "author": "Alaa Eddine Roucadi <https://github.com/aroucadi>",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
